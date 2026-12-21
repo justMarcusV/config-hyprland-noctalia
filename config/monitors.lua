@@ -3,7 +3,7 @@
 ------------------------------
 
 hl.monitor({ output = "eDP-1",    mode = "1920x1080@60", position = "auto", scale = "1.25" })
-hl.monitor({ output = "DP-6",     mode = "preferred",    position = "auto", scale = "1" })
+hl.monitor({ output = "DP-6",     mode = "preferred",    position = "auto", scale = "1", bitdepth = 10 })
 hl.monitor({ output = "HDMI-A-1", mode = "preferred",    position = "auto", scale = "1" })
 
 -- Opcional: evita mostrar o fundo padrão do Hyprland enquanto o Noctalia redesenha
