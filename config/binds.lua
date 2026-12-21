@@ -19,7 +19,7 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("hyprshot -m output"))
 
 -- Window manipulation
 hl.bind(mainMod .. " + Escape",  hl.dsp.exec_cmd("hyprctl kill"))
-hl.bind(mainMod .. " + C",       hl.dsp.window.close())
+hl.bind(mainMod .. " + W",       hl.dsp.window.close())
 hl.bind(secondMod .. " + Space", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + D",       hl.dsp.window.fullscreen({ mode = "maximized" }))
 hl.bind(mainMod .. " + F",       hl.dsp.window.fullscreen())
@@ -127,7 +127,7 @@ hl.gesture({
 
 hl.bind(mainMod .. " + T",          hl.dsp.exec_cmd(launchPrefix .. TERMINAL))
 hl.bind(mainMod .. " + E",          hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER))
-hl.bind(secondMod .. " + C",        hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
+hl.bind(mainMod .. " + C",          hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
 hl.bind("XF86Calculator",           hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
 hl.bind(mainMod .. " + B",          hl.dsp.exec_cmd(launchPrefix .. BROWSER))
 hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"))

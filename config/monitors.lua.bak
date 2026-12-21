@@ -11,6 +11,8 @@ local LID_FILE = "/proc/acpi/button/lid/LID0/state"
 
 local last_lid_closed = nil
 local last_hdmi_connected = nil
+local moved_ids = {}
+local restore_focus_id = nil
 
 local function lid_is_closed()
     local file = io.open(LID_FILE, "r")
@@ -46,16 +48,19 @@ local function disable_laptop_screen()
 end
 
 local function move_laptop_workspaces_to_hdmi()
+    moved_ids = {}
+    restore_focus_id = nil
+
     -- guarda a workspace que você estava usando no notebook
-    local focus_id = nil
     local mon = hl.get_active_monitor()
     local active = hl.get_active_workspace()
     if mon and mon.name == LAPTOP and active then
-        focus_id = active.id
+        restore_focus_id = active.id
     end
 
     for _, w in ipairs(hl.get_workspaces()) do
         if w.id > 0 and w.monitor and w.monitor.name == LAPTOP then
+            table.insert(moved_ids, w.id)
             hl.dispatch(hl.dsp.workspace.move({
                 workspace = w.id,
                 monitor = EXTERNAL,
@@ -64,9 +69,33 @@ local function move_laptop_workspaces_to_hdmi()
     end
 
     -- deixa essa workspace visível no monitor externo
-    if focus_id then
-        hl.dispatch(hl.dsp.focus({ workspace = focus_id }))
+    if restore_focus_id then
+        hl.dispatch(hl.dsp.focus({ workspace = restore_focus_id }))
     end
+end
+
+local function restore_workspaces_to_laptop()
+    if #moved_ids == 0 then
+        return
+    end
+
+    local ids = moved_ids
+    local focus_id = restore_focus_id
+    moved_ids = {}
+    restore_focus_id = nil
+
+    -- pequeno atraso para a tela do notebook terminar de ligar
+    hl.timer(function()
+        for _, id in ipairs(ids) do
+            hl.dispatch(hl.dsp.workspace.move({
+                workspace = id,
+                monitor = LAPTOP,
+            }))
+        end
+        if focus_id then
+            hl.dispatch(hl.dsp.focus({ workspace = focus_id }))
+        end
+    end, { timeout = 300, type = "oneshot" })
 end
 
 local function update_clamshell()
@@ -78,6 +107,9 @@ local function update_clamshell()
         disable_laptop_screen()
     else
         enable_laptop_screen()
+        if not hdmi then
+            restore_workspaces_to_laptop()
+        end
     end
 end
 
